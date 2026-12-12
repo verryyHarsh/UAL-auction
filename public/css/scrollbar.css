@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Glass scrollbar (site-wide)
+   Translucent frosted-glass track + thumb with a glossy highlight.
+   Tweak the look from the variables below.
+   (Browsers cannot blur behind a scrollbar, so the "glass" is built from
+   translucency, a light gradient, an inner highlight and a thin edge.)
+   ========================================================================== */
+:root {
+  --sb-size: 14px;
+  --sb-track: rgba(255, 255, 255, 0.07);
+  --sb-track-edge: rgba(255, 255, 255, 0.12);
+  --sb-thumb-top: rgba(255, 255, 255, 0.62);
+  --sb-thumb-bottom: rgba(255, 255, 255, 0.26);
+  --sb-thumb-hover-top: rgba(255, 255, 255, 0.82);
+  --sb-thumb-hover-bottom: rgba(255, 255, 255, 0.44);
+  --sb-thumb-active: rgba(255, 215, 0, 0.78); /* gold, matches --accent-gold */
+  --sb-edge: rgba(255, 255, 255, 0.55);
+  --sb-shade: rgba(0, 75, 160, 0.28);
+}
+
+/* Firefox: supports colour + width only (no gradients / glass highlight) */
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.5) rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* Chrome / Edge / Safari / Opera */
+::-webkit-scrollbar {
+  width: var(--sb-size);
+  height: var(--sb-size);
+  background: transparent;
+}
+
+::-webkit-scrollbar-track {
+  margin: 4px;
+  border-radius: 999px;
+  background: var(--sb-track);
+  box-shadow: inset 0 0 0 1px var(--sb-track-edge), inset 0 0 6px rgba(0, 0, 0, 0.22);
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  min-width: 48px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-image: linear-gradient(90deg, var(--sb-thumb-top), var(--sb-thumb-bottom));
+  box-shadow:
+    inset 0 0 0 1px var(--sb-edge),          /* glass edge */
+    inset 0 2px 3px rgba(255, 255, 255, 0.55), /* top gloss */
+    inset 0 -2px 3px var(--sb-shade);          /* soft underside */
+  transition: background-image 0.2s ease;
+}
+
+/* vertical bars: light falls from the top; horizontal bars: from the left */
+::-webkit-scrollbar-thumb:vertical {
+  background-image: linear-gradient(180deg, var(--sb-thumb-top), var(--sb-thumb-bottom));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-image: linear-gradient(180deg, var(--sb-thumb-hover-top), var(--sb-thumb-hover-bottom));
+}
+::-webkit-scrollbar-thumb:horizontal:hover {
+  background-image: linear-gradient(90deg, var(--sb-thumb-hover-top), var(--sb-thumb-hover-bottom));
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-image: linear-gradient(180deg, var(--sb-thumb-active), var(--sb-thumb-hover-bottom));
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}

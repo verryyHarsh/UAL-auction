@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UAL - Ultimate Auction League</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="shortcut icon" type="image/png" href="/images/logo.png" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+        overflow-y: auto;
+        background: linear-gradient(
+          135deg,
+          #004ba0 0%,
+          #0072ce 50%,
+          #00b2ff 100%
+        );
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .app-container {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+
+      /* Header Styles */
+      .header {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 1rem 2rem;
+        box-shadow: 0 2px 20px rgba(0, 75, 160, 0.3);
+        z-index: 100;
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #004ba0;
+      }
+
+      .header h1 {
+        color: #004ba0;
+        font-size: 2.2rem;
+        font-weight: 600;
+        font-family: "Inter", sans-serif;
+        text-shadow: 2px 2px 4px rgba(0, 75, 160, 0.2);
+        letter-spacing: 1px;
+      }
+
+      /* Hamburger Menu Styles */
+      .hamburger-menu {
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 8px;
+        border: 2px solid #004ba0;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+      }
+
+      .hamburger-menu:hover {
+        background: #004ba0;
+      }
+
+      .hamburger-menu:hover .hamburger-line {
+        background: white;
+      }
+
+      .hamburger-line {
+        width: 25px;
+        height: 2px;
+        background: #004ba0;
+        margin: 3px 0;
+        transition: 0.3s;
+        border-radius: 1px;
+      }
+
+      .nav-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: rgba(255, 255, 255, 0.98);
+        width: 200px;
+        box-shadow: 0 5px 25px rgba(0, 75, 160, 0.3);
+        border-radius: 0 0 12px 12px;
+        display: none;
+        flex-direction: column;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+        border: 2px solid #004ba0;
+        border-top: none;
+      }
+
+      .nav-menu.active {
+        display: flex;
+      }
+
+      .nav-menu li {
+        list-style: none;
+      }
+
+      .nav-menu li a {
+        display: block;
+        text-decoration: none;
+        color: #004ba0;
+        font-weight: 400;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e3f2fd;
+        transition: all 0.3s ease;
+        font-family: "Inter", sans-serif;
+        font-size: 0.95rem;
+      }
+
+      .nav-menu li a:hover {
+        background: linear-gradient(135deg, #004ba0, #0072ce);
+        color: white;
+        transform: translateX(5px);
+      }
+
+      .nav-menu li:last-child a {
+        border-bottom: none;
+      }
+
+      /* Content Wrapper */
+      .content-wrapper {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        min-height: 0;
+      }
+
+      /* Grid Container */
+      .grid-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: grid;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .grid-line {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        transition: all 0.3s ease;
+      }
+
+      .grid-line.hover-effect {
+        background: rgba(255, 255, 255, 0.2);
+        transform: scale(1.1);
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+
+      /* Main Content */
+      .main-content {
+        position: relative;
+        z-index: 2;
+        padding: 2rem;
+        color: white;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        gap: 2.5rem;
+      }
+
+      .title-section h2 {
+        font-size: 3.8rem;
+        margin-bottom: 0.8rem;
+        color: white;
+        font-weight: 500;
+        font-family: "Inter", sans-serif;
+        text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+        letter-spacing: 2px;
+        line-height: 1.1;
+      }
+
+      .title-section .subtitle {
+        font-size: 1.4rem;
+        color: #e3f2fd;
+        font-weight: 300;
+        font-family: "Inter", sans-serif;
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        letter-spacing: 0.5px;
+        line-height: 1.4;
+      }
+
+      .button-container {
+        display: flex;
+        gap: 2rem;
+        margin-top: 1.5rem;
+      }
+
+      /* Create and Join Button Styles Only */
+      #createRoomBtn,
+      #joinRoomBtn {
+        padding: 1rem 2.2rem;
+        font-size: 1.1rem;
+        font-weight: 500;
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #004ba0, #0072ce);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(0, 75, 160, 0.3);
+        letter-spacing: 0.5px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      #createRoomBtn::before,
+      #joinRoomBtn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: 0.5s;
+      }
+
+      #createRoomBtn:hover::before,
+      #joinRoomBtn:hover::before {
+        left: 100%;
+      }
+
+      #createRoomBtn:hover,
+      #joinRoomBtn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 25px rgba(0, 75, 160, 0.4);
+        background: linear-gradient(135deg, #0072ce, #00b2ff);
+      }
+
+      #createRoomBtn:active,
+      #joinRoomBtn:active {
+        transform: translateY(-1px);
+      }
+
+      /* ======================================================================
+         Lobby modals - dark glass design (same language as the results screen)
+         ====================================================================== */
+      :root {
+        --u-bg: #07121f;
+        --u-panel: rgba(255, 255, 255, 0.06);
+        --u-panel-strong: rgba(255, 255, 255, 0.1);
+        --u-line: rgba(255, 255, 255, 0.13);
+        --u-text: #eaf2ff;
+        --u-muted: #9fb4d0;
+        --u-gold: #ffd700;
+        --u-gold-2: #f0b429;
+        --u-blue: #0072ce;
+        --u-teal: #2dd4bf;
+        --u-red: #ff6b6b;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        padding: clamp(10px, 3vw, 28px);
+        overflow-y: auto;
+        background:
+          radial-gradient(900px 520px at 18% 8%, rgba(0, 114, 206, 0.38), transparent 62%),
+          radial-gradient(700px 440px at 92% 90%, rgba(118, 75, 162, 0.3), transparent 60%),
+          rgba(3, 10, 20, 0.8);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+      }
+
+      .modal.active {
+        display: flex;
+        animation: uFade 0.25s ease both;
+      }
+
+      .modal-content {
+        --mpad: clamp(1.15rem, 4.2vw, 2rem);
+        position: relative;
+        width: 100%;
+        max-width: 540px;
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: var(--mpad);
+        border-radius: clamp(20px, 3vw, 28px);
+        color: var(--u-text);
+        font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+        background:
+          radial-gradient(760px 380px at 0% -12%, rgba(20, 100, 200, 0.5), transparent 62%),
+          radial-gradient(560px 340px at 108% 0%, rgba(118, 75, 162, 0.42), transparent 60%),
+          linear-gradient(180deg, #0c2040, #07121f 70%);
+        border: 1px solid var(--u-line);
+        box-shadow:
+          0 34px 90px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        animation: uPop 0.4s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+      }
+
+      .modal-content::before {
+        content: none;
+      }
+      .ual-modal.narrow { max-width: 460px; }
+
+      /* thin gold hairline across the top */
+      .ual-modal::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 28px;
+        right: 28px;
+        height: 2px;
+        border-radius: 0 0 4px 4px;
+        background: linear-gradient(90deg, transparent, var(--u-gold), transparent);
+        opacity: 0.85;
+        pointer-events: none;
+      }
+
+      @keyframes uFade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes uPop {
+        from { opacity: 0; transform: translateY(14px) scale(0.98); }
+        to { opacity: 1; transform: none; }
+      }
+
+      /* ---- scrollbar inside the modal: only the thumb is visible ---- */
+      .modal-content::-webkit-scrollbar { width: 8px; }
+      .modal-content::-webkit-scrollbar-track { background: transparent; box-shadow: none; margin: 14px 0; }
+      .modal-content::-webkit-scrollbar-thumb { border-width: 2px; min-height: 40px; }
+      @supports (-moz-appearance: none) {
+        .modal-content { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.4) transparent; }
+      }
+
+      /* ---- header ---- */
+      .ual-head { padding-right: 2.6rem; margin-bottom: clamp(1rem, 3vw, 1.5rem); }
+      .ual-eyebrow {
+        display: block;
+        margin-bottom: 0.45rem;
+        color: var(--u-gold);
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.28em;
+      }
+      .modal h3 {
+        margin: 0;
+        color: #fff;
+        text-align: left;
+        font-family: "Inter", sans-serif;
+        font-size: clamp(1.5rem, 1.05rem + 1.9vw, 2rem);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+      }
+      .ual-sub {
+        margin: 0.55rem 0 0;
+        color: var(--u-muted);
+        font-size: clamp(0.85rem, 0.8rem + 0.2vw, 0.95rem);
+        font-weight: 400;
+        line-height: 1.5;
+      }
+      .ual-close {
+        position: absolute;
+        top: clamp(12px, 3vw, 18px);
+        right: clamp(12px, 3vw, 18px);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--u-line);
+        background: var(--u-panel-strong);
+        color: var(--u-text);
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease;
+      }
+      .ual-close:hover { background: rgba(255, 107, 107, 0.28); transform: rotate(90deg); }
+      .ual-close:focus-visible { outline: 3px solid rgba(255, 215, 0, 0.6); outline-offset: 2px; }
+
+      /* ---- fields ---- */
+      .form-group { margin-bottom: clamp(0.95rem, 2.6vw, 1.3rem); }
+      .form-group > label,
+      .form-group > .group-label {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6rem;
+        margin: 0 0 0.55rem;
+        color: var(--u-muted);
+        font-family: "Inter", sans-serif;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .form-row { display: grid; grid-template-columns: 1fr; gap: 0 1.1rem; }
+      .form-row .label-note { display: none; }
+      @media (min-width: 561px) {
+        .form-row { grid-template-columns: 3fr 4fr; }
+      }
+      .label-note {
+        color: rgba(159, 180, 208, 0.7);
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        text-transform: none;
+      }
+      .form-group input[type="text"] {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        border: 1px solid var(--u-line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.07);
+        color: #fff;
+        font-family: "Inter", sans-serif;
+        font-size: 1rem; /* 16px: stops iOS zooming into the field */
+        font-weight: 500;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+      .form-group input[type="text"]::placeholder { color: rgba(234, 242, 255, 0.38); font-weight: 400; }
+      .form-group input[type="text"]:hover { background: rgba(255, 255, 255, 0.09); }
+      .form-group input[type="text"]:focus {
+        outline: none;
+        border-color: var(--u-gold);
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.16);
+      }
+      .form-group input:-webkit-autofill {
+        -webkit-text-fill-color: #fff;
+        caret-color: #fff;
+        box-shadow: 0 0 0 1000px #11294b inset;
+        border: 1px solid var(--u-line);
+      }
+
+      /* room code field */
+      .code-wrap { position: relative; }
+      .form-group input.code-input {
+        padding: 0.95rem 4.6rem 0.95rem 1rem;
+        color: var(--u-gold);
+        text-align: center;
+        text-transform: uppercase;
+        font-size: clamp(1.4rem, 1rem + 2.4vw, 1.9rem);
+        font-weight: 800;
+        letter-spacing: 0.32em;
+        text-indent: 0.32em; /* keeps the code visually centred despite the trailing letter-spacing */
+        font-variant-numeric: tabular-nums;
+      }
+      .form-group input.code-input::placeholder { color: rgba(234, 242, 255, 0.22); letter-spacing: 0.32em; font-weight: 700; }
+      .paste-btn {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        padding: 6px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--u-line);
+        background: var(--u-panel-strong);
+        color: var(--u-text);
+        font-family: "Inter", sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+      .paste-btn:hover { background: rgba(255, 255, 255, 0.18); }
+      .field-help { margin: 0.55rem 0 0; color: var(--u-muted); font-size: 0.78rem; line-height: 1.45; }
+
+      /* ---- buttons ---- */
+      .modal-buttons {
+        position: sticky;
+        bottom: calc(var(--mpad) * -1);
+        z-index: 2;
+        display: flex;
+        gap: 0.75rem;
+        margin: clamp(0.9rem, 3vw, 1.3rem) calc(var(--mpad) * -1) calc(var(--mpad) * -1);
+        padding: 1.1rem var(--mpad) calc(var(--mpad) * 0.8);
+        background: linear-gradient(180deg, rgba(7, 18, 31, 0), rgba(7, 18, 31, 0.92) 32%, #07121f);
+      }
+      .modal-btn {
+        flex: 1;
+        min-height: 48px;
+        padding: 0.8rem 1.1rem;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        font-family: "Inter", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+      }
+      .modal-btn.primary {
+        flex: 1.5;
+        background: linear-gradient(135deg, #ffe066, var(--u-gold-2));
+        color: #1b1405;
+        font-weight: 800;
+        box-shadow: 0 10px 26px rgba(240, 180, 41, 0.28);
+      }
+      .modal-btn.primary:hover { background: linear-gradient(135deg, #fff0a6, #ffc93c); transform: translateY(-2px); box-shadow: 0 14px 30px rgba(240, 180, 41, 0.38); }
+      .modal-btn.primary:active { transform: translateY(0); }
+      .modal-btn.primary:disabled { opacity: 0.65; cursor: progress; transform: none; }
+      .modal-btn.secondary {
+        background: var(--u-panel);
+        border-color: var(--u-line);
+        color: var(--u-text);
+      }
+      .modal-btn.secondary:hover { background: var(--u-panel-strong); transform: translateY(-1px); }
+      .modal-btn:focus-visible { outline: 3px solid rgba(255, 215, 0, 0.6); outline-offset: 2px; }
+
+      /* Footer */
+      .footer {
+        background: linear-gradient(135deg, #004ba0, #002d62);
+        padding: 1.2rem 2rem;
+        text-align: center;
+        color: white;
+        z-index: 100;
+        position: relative;
+        border-top: 2px solid #0072ce;
+      }
+
+      .footer p {
+        font-family: "Inter", sans-serif;
+        font-weight: 300;
+        font-size: 0.9rem;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        letter-spacing: 0.3px;
+      }
+
+      /* ===== Alert pop-up (dark glass) ===== */
+      .classy-modal {
+        max-width: 400px;
+        margin: auto;
+        text-align: center;
+        padding: 1.6rem 1.4rem !important;
+      }
+      .classy-modal h5 {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 0.5rem;
+      }
+      .classy-modal p {
+        font-size: 0.95rem;
+        color: var(--u-muted);
+        line-height: 1.5;
+        margin-bottom: 1.3rem;
+      }
+      .classy-ok-btn {
+        min-width: 120px;
+        background: linear-gradient(135deg, #ffe066, var(--u-gold-2));
+        color: #1b1405;
+        border: none;
+        padding: 0.7rem 1.8rem;
+        border-radius: 999px;
+        font-weight: 800;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .classy-ok-btn:hover {
+        background: linear-gradient(135deg, #fff0a6, #ffc93c);
+        color: #1b1405;
+        transform: translateY(-2px);
+      }
+
+      /* Bootstrap's own modal layout needs the dialog centred */
+      .modal-dialog {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 1rem);
+      }
+
+      .modal-backdrop.show {
+        background-color: rgba(3, 10, 20, 0.7);
+      }
+
+      /* ---- selectable cards (join role / rating mode) ---- */
+      .choice-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+      }
+      .choice-card { position: relative; display: block; cursor: pointer; margin: 0 !important; }
+      .choice-card input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .choice-body {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+        height: 100%;
+        padding: 0.95rem 1rem;
+        border: 1px solid var(--u-line);
+        border-radius: 16px;
+        background: var(--u-panel);
+        transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      }
+      .choice-card:hover .choice-body { border-color: rgba(255, 215, 0, 0.5); transform: translateY(-2px); background: var(--u-panel-strong); }
+      .choice-card input:checked + .choice-body {
+        border-color: var(--u-gold);
+        background: linear-gradient(135deg, rgba(255, 215, 0, 0.17), rgba(255, 255, 255, 0.05));
+        box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.14), 0 10px 24px rgba(0, 0, 0, 0.25);
+      }
+      .choice-card input:checked + .choice-body::after {
+        content: "\2713";
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--u-gold);
+        color: #231a00;
+        font-size: 0.72rem;
+        font-weight: 900;
+        line-height: 20px;
+        text-align: center;
+      }
+      .choice-card input:focus-visible + .choice-body { outline: 3px solid rgba(255, 215, 0, 0.55); outline-offset: 2px; }
+      .choice-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        margin-bottom: 0.25rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.09);
+        font-size: 1.3rem;
+        line-height: 1;
+      }
+      .choice-card, .chip { text-transform: none; letter-spacing: normal; }
+      .choice-title { color: #fff; font-family: "Inter", sans-serif; font-size: 1rem; font-weight: 700; }
+      .choice-desc { color: var(--u-muted); font-family: "Inter", sans-serif; font-size: 0.78rem; font-weight: 400; line-height: 1.4; }
+      .choice-grid.compact .choice-body { padding: 0.75rem 1rem; }
+      .choice-hint {
+        margin: 0.75rem 0 0;
+        padding: 0.7rem 0.9rem;
+        border-radius: 12px;
+        border-left: 3px solid var(--u-teal);
+        background: rgba(45, 212, 191, 0.11);
+        color: #bff5ec;
+        font-family: "Inter", sans-serif;
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
+      .choice-hint:empty { display: none; }
+
+      /* ---- number chips (purse / AI teams) ---- */
+      .chip-group { display: flex; gap: 0.55rem; }
+      .chip { position: relative; flex: 1 1 0; min-width: 0; cursor: pointer; margin: 0 !important; }
+      .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+      .chip > span {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        min-height: 58px;
+        padding: 0.55rem 0.4rem;
+        border: 1px solid var(--u-line);
+        border-radius: 14px;
+        background: var(--u-panel);
+        transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .chip b { color: #fff; font-size: clamp(1.1rem, 0.95rem + 0.8vw, 1.35rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+      .chip small { color: var(--u-muted); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+      .chip:hover > span { border-color: rgba(255, 215, 0, 0.5); transform: translateY(-2px); background: var(--u-panel-strong); }
+      .chip input:checked + span {
+        border-color: var(--u-gold);
+        background: linear-gradient(180deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.06));
+        box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.13);
+      }
+      .chip input:checked + span b { color: var(--u-gold); }
+      .chip input:focus-visible + span { outline: 3px solid rgba(255, 215, 0, 0.55); outline-offset: 2px; }
+
+      /* ---- live room summary ---- */
+      .ual-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-top: 0.4rem;
+        padding: 0.8rem;
+        border-radius: 16px;
+        border: 1px dashed rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.035);
+      }
+      .s-chip {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 1px;
+        padding: 0.4rem 0.7rem;
+        border-radius: 10px;
+        background: var(--u-panel-strong);
+      }
+      .s-chip i { color: var(--u-muted); font-size: 0.58rem; font-style: normal; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+      .s-chip b { color: #fff; font-size: 0.86rem; font-weight: 700; }
+      .s-chip.gold b { color: var(--u-gold); }
+
+      /* ---- responsive ---- */
+      @media (hover: none) {
+        .choice-card:hover .choice-body, .chip:hover > span, .modal-btn:hover { transform: none; }
+      }
+      @media (max-width: 560px) {
+        /* phones: the form slides up from the bottom like a sheet */
+        .modal { padding: 0; align-items: flex-end; }
+        .modal.active .modal-content.ual-modal {
+          max-width: 100%;
+          max-height: 94vh;
+          max-height: 94dvh;
+          border-radius: 24px 24px 0 0;
+          animation: uSheet 0.38s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+        }
+        .ual-modal::after { left: 20px; right: 20px; }
+        .modal-buttons { padding-bottom: calc(var(--mpad) * 0.8 + env(safe-area-inset-bottom, 0px)); }
+
+        /* role cards become compact rows: icon on the left, text on the right */
+        .choice-grid:not(.compact) { grid-template-columns: 1fr; gap: 0.55rem; }
+        .choice-grid:not(.compact) .choice-body {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          column-gap: 0.85rem;
+          align-items: center;
+          padding: 0.8rem 2.6rem 0.8rem 0.9rem;
+        }
+        .choice-grid:not(.compact) .choice-icon { grid-row: 1 / span 2; margin: 0; }
+        .choice-grid:not(.compact) .choice-title,
+        .choice-grid:not(.compact) .choice-desc { grid-column: 2; }
+      }
+      @keyframes uSheet {
+        from { transform: translateY(40px); opacity: 0; }
+        to { transform: none; opacity: 1; }
+      }
+      @media (max-width: 400px) {
+        .chip-group { gap: 0.4rem; }
+        .chip > span { min-height: 54px; }
+        .form-group input.code-input { letter-spacing: 0.2em; text-indent: 0.2em; padding-right: 4.2rem; }
+      }
+      @media (max-height: 520px) and (orientation: landscape) {
+        .modal-content { padding: 1rem 1.3rem; }
+        .ual-head { margin-bottom: 0.7rem; }
+        .ual-sub { display: none; }
+        .form-group { margin-bottom: 0.75rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .modal.active, .modal-content, .modal.active .modal-content.ual-modal { animation: none !important; }
+        .choice-body, .chip > span, .modal-btn, .ual-close { transition: none; }
+      }
+    </style>
+    <link rel="stylesheet" href="/css/scrollbar.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Header with Hamburger -->
+      <header class="header">
+        <h1>UAL</h1>
+        <div class="hamburger-menu" id="hamburgerMenu">
+          <div class="hamburger-line"></div>
+          <div class="hamburger-line"></div>
+          <div class="hamburger-line"></div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="lobby.html">Home</a></li>
+          <li><a href="rule.html">Rules</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </header>
+
+      <!-- Content Wrapper -->
+      <div class="content-wrapper">
+        <!-- Grid Container -->
+        <div class="grid-container" id="gridContainer"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+          <div class="title-section">
+            <h2>ULTIMATE AUCTION LEAGUE</h2>
+            <p class="subtitle">Build Your Dream IPL Team</p>
+          </div>
+
+          <div class="button-container">
+            <button class="action-btn" id="createRoomBtn">Create Room</button>
+            <button class="action-btn" id="joinRoomBtn">Join Room</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer outside app-container -->
+    <footer class="footer">
+      <p>&copy; 2024 Ultimate Auction League. All rights reserved.</p>
+    </footer>
+
+    <!-- Create Room Modal -->
+    <div class="modal" id="createRoomModal" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+      <div class="modal-content ual-modal">
+        <button type="button" class="ual-close" id="closeCreate" aria-label="Close">&times;</button>
+        <header class="ual-head">
+          <span class="ual-eyebrow">UAL AUCTION</span>
+          <h3 id="createTitle">Create Auction Room</h3>
+          <p class="ual-sub">Set the rules, then share the room code with your friends.</p>
+        </header>
+
+        <div class="form-group">
+          <label for="createName">Your name</label>
+          <input type="text" id="createName" placeholder="e.g. Rohit" maxlength="20" autocomplete="nickname" />
+        </div>
+
+        <div class="form-group">
+          <span class="group-label" id="roleLabel">How do you want to join?</span>
+          <div class="choice-grid" role="radiogroup" aria-labelledby="roleLabel">
+            <label class="choice-card">
+              <input type="radio" name="joinRole" value="player" checked />
+              <span class="choice-body">
+                <span class="choice-icon">&#127918;</span>
+                <span class="choice-title">Player</span>
+                <span class="choice-desc">Own a team and bid for players. You also control the auction.</span>
+              </span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="joinRole" value="host" />
+              <span class="choice-body">
+                <span class="choice-icon">&#127897;&#65039;</span>
+                <span class="choice-title">Host</span>
+                <span class="choice-desc">Run the show: start, pause and end. No team, no bidding.</span>
+              </span>
+            </label>
+          </div>
+          <p class="choice-hint" id="roleHint"></p>
+        </div>
+
+        <div class="form-row">
+        <div class="form-group">
+          <span class="group-label" id="budgetLabel">Purse per team <span class="label-note">in crore</span></span>
+          <div class="chip-group" role="radiogroup" aria-labelledby="budgetLabel">
+            <label class="chip"><input type="radio" name="budget" value="50" /><span><b>50</b><small>Cr</small></span></label>
+            <label class="chip"><input type="radio" name="budget" value="80" /><span><b>80</b><small>Cr</small></span></label>
+            <label class="chip"><input type="radio" name="budget" value="100" checked /><span><b>100</b><small>Cr</small></span></label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="group-label" id="aiLabel">AI teams <span class="label-note">they bid like real players</span></span>
+          <div class="chip-group" role="radiogroup" aria-labelledby="aiLabel">
+            <label class="chip"><input type="radio" name="aiCount" value="0" checked /><span><b>0</b><small>None</small></span></label>
+            <label class="chip"><input type="radio" name="aiCount" value="1" /><span><b>1</b><small>AI</small></span></label>
+            <label class="chip"><input type="radio" name="aiCount" value="2" /><span><b>2</b><small>AI</small></span></label>
+            <label class="chip"><input type="radio" name="aiCount" value="3" /><span><b>3</b><small>AI</small></span></label>
+          </div>
+        </div>
+        </div>
+
+        <div class="form-group">
+          <span class="group-label" id="ratingLabel">Player ratings</span>
+          <div class="choice-grid compact" role="radiogroup" aria-labelledby="ratingLabel">
+            <label class="choice-card">
+              <input type="radio" name="ratingMode" value="default" checked />
+              <span class="choice-body">
+                <span class="choice-title">Default</span>
+                <span class="choice-desc">Original ratings</span>
+              </span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="ratingMode" value="random" />
+              <span class="choice-body">
+                <span class="choice-title">Random</span>
+                <span class="choice-desc">Original &plusmn;1 (5&ndash;10)</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="ual-summary" id="createSummary" aria-live="polite"></div>
+
+        <div class="modal-buttons">
+          <button type="button" class="modal-btn secondary" id="cancelCreate">Cancel</button>
+          <button type="button" class="modal-btn primary" id="confirmCreate">Create Room</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Join Room Modal -->
+    <div class="modal" id="joinRoomModal" role="dialog" aria-modal="true" aria-labelledby="joinTitle">
+      <div class="modal-content ual-modal narrow">
+        <button type="button" class="ual-close" id="closeJoin" aria-label="Close">&times;</button>
+        <header class="ual-head">
+          <span class="ual-eyebrow">UAL AUCTION</span>
+          <h3 id="joinTitle">Join Auction Room</h3>
+          <p class="ual-sub">Enter your name and the room code from your host.</p>
+        </header>
+
+        <div class="form-group">
+          <label for="joinName">Your name</label>
+          <input type="text" id="joinName" placeholder="e.g. Virat" maxlength="20" autocomplete="nickname" />
+        </div>
+
+        <div class="form-group">
+          <label for="roomCode">Room code <span class="label-note">6 characters</span></label>
+          <div class="code-wrap">
+            <input type="text" id="roomCode" class="code-input" placeholder="ABC123" maxlength="8"
+                   autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" />
+            <button type="button" class="paste-btn" id="pasteCode" hidden>Paste</button>
+          </div>
+          <p class="field-help">Codes use letters and numbers only. Ask the host to read it out or send it to you.</p>
+        </div>
+
+        <div class="modal-buttons">
+          <button type="button" class="modal-btn secondary" id="cancelJoin">Cancel</button>
+          <button type="button" class="modal-btn primary" id="confirmJoin">Join Room</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="alertModal"
+      tabindex="-1"
+      aria-hidden="true"
+      data-bs-backdrop="static"
+      data-bs-keyboard="false"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content classy-modal text-center p-4">
+          <h5 id="modalTitle" class="fw-bold mb-2"></h5>
+          <p id="modalMessage" class="mb-3"></p>
+          <button
+            type="button"
+            class="btn classy-ok-btn"
+            data-bs-dismiss="modal"
+          >
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/lobby.js"></script>
+  </body>
+</html>
